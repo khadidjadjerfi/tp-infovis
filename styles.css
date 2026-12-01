@@ -1,0 +1,536 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1d2939;
+  background: #f3f6fa;
+}
+
+.page-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 28px;
+  background: #ffffff;
+  border-bottom: 1px solid #dce3eb;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #087e8b;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.3px;
+}
+
+h1 {
+  margin: 0;
+  color: #173b5e;
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+.subtitle {
+  margin: 7px 0 0;
+  color: #667085;
+  font-size: 14px;
+}
+
+.control {
+  display: grid;
+  gap: 6px;
+  min-width: 215px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+select {
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+  color: #1d2939;
+  font: inherit;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 18px;
+  padding: 20px;
+}
+
+.panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e1e7ef;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+}
+
+.panel-heading {
+  padding: 16px 18px 8px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  color: #173b5e;
+  font-size: 18px;
+}
+
+.panel-heading p {
+  margin: 5px 0 0;
+  color: #667085;
+  font-size: 12px;
+}
+
+.map-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 8px;
+}
+
+.map-mode label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #344054;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.map-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.lens-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 8px;
+}
+
+.lens-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #344054;
+  font-size: 12px;
+}
+
+.lens-controls input[type="range"] {
+  width: 120px;
+}
+
+.lens-note {
+  flex-basis: 100%;
+  margin: 0 !important;
+  color: #667085;
+  font-size: 11px;
+}
+
+.lens-controls[hidden] {
+  display: none;
+}
+
+/* Zoomed inset: a second MapView pinned in a corner of the map.
+   Hidden with visibility (not display) so the inner view keeps its size. */
+#lens {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  width: 300px;
+  height: 200px;
+  overflow: hidden;
+  border: 2px solid #173b5e;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(16, 24, 40, 0.35);
+  pointer-events: none;
+}
+
+#lens.lens-off,
+#lensFrame.lens-off {
+  visibility: hidden;
+}
+
+/* Dashed rectangle on the main map: the area magnified in the inset. */
+#lensFrame {
+  position: absolute;
+  z-index: 4;
+  border: 2px dashed #173b5e;
+  background: rgba(23, 59, 94, 0.08);
+  pointer-events: none;
+}
+
+#lensView {
+  width: 100%;
+  height: 100%;
+}
+
+/* Crosshair at the lens centre = the point under the cursor. */
+#lens::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(#173b5e, #173b5e) center / 100% 1px no-repeat,
+    linear-gradient(#173b5e, #173b5e) center / 1px 100% no-repeat;
+}
+
+/* Zoom factor badge. */
+#lens::after {
+  content: attr(data-zoom);
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  padding: 2px 7px;
+  border-top-left-radius: 4px;
+  background: #173b5e;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+#viewDiv {
+  width: 100%;
+  height: 540px;
+}
+
+#chart {
+  padding: 4px 12px 0;
+}
+
+#chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Bar fill comes from the D3 colour scale (see script.js). */
+.bar {
+  cursor: pointer;
+  stroke: transparent;
+  stroke-width: 3px;
+  transition: opacity 150ms ease, stroke 150ms ease;
+}
+
+.bar:hover {
+  opacity: 0.85;
+}
+
+.bar.selected {
+  stroke: #101828;
+}
+
+.pie-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 8px 18px 20px;
+}
+
+#pieChart svg {
+  display: block;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+}
+
+.slice {
+  cursor: pointer;
+  stroke: #ffffff;
+  stroke-width: 2px;
+  transition: opacity 150ms ease;
+}
+
+.slice:hover {
+  opacity: 0.85;
+}
+
+.slice.selected {
+  stroke: #101828;
+  stroke-width: 3px;
+}
+
+.legend {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  color: #344054;
+  cursor: pointer;
+}
+
+.legend li.selected {
+  border-color: #101828;
+  font-weight: bold;
+}
+
+.legend .swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* Bubble chart */
+#bubbleView {
+  position: relative;
+}
+
+.bubble-toolbar {
+  padding: 4px 18px 0;
+}
+
+.bubble-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #344054;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.bubble-toolbar select {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+#bubbleChart {
+  padding: 4px 12px 0;
+}
+
+#bubbleChart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bubble {
+  cursor: pointer;
+  fill-opacity: 0.82;
+  stroke: #ffffff;
+  stroke-width: 1.5px;
+  transition: opacity 150ms ease, stroke 150ms ease;
+}
+
+.bubble.dimmed {
+  opacity: 0.2;
+}
+
+.bubble.selected {
+  stroke: #101828;
+  stroke-width: 3px;
+}
+
+.bubble-label {
+  fill: #101828;
+  font-size: 11px;
+  font-weight: bold;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.bubble-label.dimmed {
+  opacity: 0.2;
+}
+
+.grid line {
+  stroke: #eef2f6;
+}
+
+.grid path {
+  display: none;
+}
+
+.size-legend text {
+  fill: #475467;
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+.size-legend circle {
+  fill: none;
+  stroke: #98a2b3;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 10;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(16, 24, 40, 0.92);
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.tooltip[hidden] {
+  display: none;
+}
+
+.axis path,
+.axis line {
+  stroke: #98a2b3;
+}
+
+.axis text {
+  fill: #475467;
+  font-size: 10px;
+}
+
+.axis-label {
+  fill: #344054;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.selection-info {
+  margin: 12px 18px 18px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: #f1f6fb;
+  color: #344054;
+  font-size: 13px;
+}
+
+footer {
+  padding: 0 22px 20px;
+  color: #667085;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 850px) {
+  .page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .control {
+    max-width: 320px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  #viewDiv {
+    height: 420px;
+  }
+}
+
+/* ===== Additions: ajouter à la FIN de styles.css ===== */
+
+/* Header: two controls side by side (indicator + colour palette). */
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+}
+
+/* Basemap selector in the map panel. */
+.map-basemap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: #344054;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.map-basemap select {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+/* Pie chart toolbar (sort / reset buttons + hint). */
+.pie-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 4px 18px 0;
+  color: #667085;
+  font-size: 12px;
+}
+
+.pie-toolbar button {
+  padding: 5px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #344054;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pie-toolbar button:hover {
+  background: #f1f6fb;
+}
+
+/* Drag and drop feedback. */
+.slice {
+  cursor: grab;
+}
+
+.slice.dragging {
+  cursor: grabbing;
+  opacity: 0.9;
+}
+
+.legend li {
+  cursor: grab;
+}
+
+.legend li.dragging {
+  opacity: 0.4;
+}
+
+.legend li.drag-over {
+  border-color: #087e8b;
+  border-style: dashed;
+}
+
+@media (max-width: 850px) {
+  .header-controls .control {
+    max-width: 320px;
+  }
+}

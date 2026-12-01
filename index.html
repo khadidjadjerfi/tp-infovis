@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Algerian Wilayas Dashboard | ArcGIS + D3.js</title>
+
+  <!-- ArcGIS Maps SDK CSS -->
+  <link rel="stylesheet"
+        href="https://js.arcgis.com/5.2/@arcgis/core/assets/esri/themes/light/main.css">
+
+  <!-- Application CSS -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- D3.js (loaded directly from CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+</head>
+
+<body>
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">GEOGRAPHIC DATA VISUALIZATION</p>
+      <h1>Algerian Wilayas Dashboard</h1>
+      <p class="subtitle">
+        An interactive map and chart using ArcGIS Maps SDK and D3.js
+      </p>
+    </div>
+
+    <div class="header-controls">
+      <label class="control" for="metricSelect">
+        <span>Choose an indicator</span>
+        <select id="metricSelect">
+          <option value="population">Population (millions)</option>
+          <option value="unemployment">Unemployment (%)</option>
+        </select>
+      </label>
+
+      <label class="control" for="paletteSelect">
+        <span>Colour palette</span>
+        <select id="paletteSelect">
+          <option value="standard">Standard</option>
+          <option value="colorblind">Colour-blind safe (Paul Tol)</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>Interactive map</h2>
+        <p>Click a marker or a column to select a wilaya. Choose one map view:</p>
+        <div class="map-mode" role="radiogroup" aria-label="Map view">
+          <label>
+            <input type="radio" name="mapMode" value="bars" checked>
+            <span>Normal view (columns show the selected indicator)</span>
+          </label>
+          <label>
+            <input type="radio" name="mapMode" value="lens">
+            <span>Zoomed view (second map, magnified around the cursor)</span>
+          </label>
+        </div>
+
+        <label class="map-basemap" for="basemapSelect">
+          <span>Basemap</span>
+          <select id="basemapSelect">
+            <option value="streets-vector" selected>Streets</option>
+            <option value="satellite">Satellite</option>
+            <option value="hybrid">Satellite with labels</option>
+            <option value="gray-vector">Light gray</option>
+            <option value="dark-gray-vector">Dark gray</option>
+            <option value="topo-vector">Topographic</option>
+            <option value="terrain">Terrain</option>
+            <option value="osm">OpenStreetMap</option>
+            <option value="streets-night-vector">Night</option>
+          </select>
+        </label>
+
+        <div id="lensControls" class="lens-controls" hidden>
+          <label for="lensStrength">
+            <span>Zoom factor</span>
+            <input type="range" id="lensStrength" min="1.5" max="8" step="0.5" value="3">
+          </label>
+          <label for="lensWidth">
+            <span>Inset width</span>
+            <input type="range" id="lensWidth" min="200" max="500" step="20" value="300">
+          </label>
+          <p class="lens-note">
+            Move the cursor over the map: the dashed rectangle marks the area shown in the
+            zoomed inset. Its scale is the main map scale divided by the zoom factor.
+          </p>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div id="viewDiv"></div>
+        <div id="lensFrame" class="lens-off"></div>
+        <div id="lens" class="lens-off">
+          <div id="lensView"></div>
+        </div>
+      </div>
+      <p class="selection-info">Selected wilaya: none</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h2 id="chartTitle">Population by wilaya</h2>
+        <p id="chartHint">Click a bar to select a wilaya and zoom to it. Choose one chart:</p>
+        <div class="map-mode" role="radiogroup" aria-label="Chart type">
+          <label>
+            <input type="radio" name="chartMode" value="bar" checked>
+            <span>Bar chart</span>
+          </label>
+          <label>
+            <input type="radio" name="chartMode" value="pie">
+            <span>Pie chart</span>
+          </label>
+          <label>
+            <input type="radio" name="chartMode" value="bubble">
+            <span>Bubble chart</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="barView">
+        <div id="chart"></div>
+      </div>
+
+      <div id="pieView" hidden>
+        <div class="pie-toolbar">
+          <button type="button" id="pieSort">Sort by population</button>
+          <button type="button" id="pieReset">Reset order</button>
+          <span>Drag a slice or a legend entry to reorder.</span>
+        </div>
+        <div class="pie-layout">
+          <div id="pieChart"></div>
+          <ul id="pieLegend" class="legend"></ul>
+        </div>
+      </div>
+
+      <div id="bubbleView" hidden>
+        <div id="bubbleChart"></div>
+        <div id="bubbleTooltip" class="tooltip" hidden></div>
+      </div>
+
+      <p class="selection-info">Selected wilaya: none</p>
+    </section>
+  </main>
+
+  <footer>
+    Teaching dataset only. Population and unemployment values are illustrative,
+    not official statistics. Coordinates are approximate city-centre locations.
+  </footer>
+
+  <!-- Application JavaScript -->
+  <script type="module" src="script.js"></script>
+</body>
+</html>
